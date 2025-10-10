@@ -40,6 +40,7 @@ jobs:
           - tx-jumper-internal-2400
           - tx-jumper-internal-900
           - tx-diy-rak3272-wle5cc
+          - rx-diy-rak3272-wle5cc
           - rx-diy-dev-900-esp8266
           - rx-diy-dev-900-esp32
     steps:
