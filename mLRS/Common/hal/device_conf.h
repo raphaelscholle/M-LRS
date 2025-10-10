@@ -186,6 +186,16 @@ The default selection of frequency bands can be overruled by feature defines.
   //#define FREQUENCY_BAND_70_CM_HAM
 #endif
 
+#ifdef RX_DIY_RAK3272_WLE5CC
+  #define DEVICE_NAME "DIY RAK3272 WLE5CC"
+  #define DEVICE_IS_RECEIVER
+  #define DEVICE_HAS_SX126x
+  #define FREQUENCY_BAND_868_MHZ
+  #define FREQUENCY_BAND_915_MHZ_FCC
+  //#define FREQUENCY_BAND_433_MHZ
+  //#define FREQUENCY_BAND_70_CM_HAM
+#endif
+
 
 //-- EByte MBL Evaluation Kits
 

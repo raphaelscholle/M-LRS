@@ -236,6 +236,10 @@ Note: Some "high-level" features are set for each device in the device_conf.h fi
 #include "stm32/tx-hal-diy-wioe5-e22-wle5jc.h"
 #endif
 
+#ifdef RX_DIY_RAK3272_WLE5CC
+#include "stm32/rx-hal-diy-rak3272-wle5cc.h"
+#endif
+
 #ifdef TX_DIY_RAK3272_WLE5CC
 #include "stm32/tx-hal-diy-rak3272-wle5cc.h"
 #endif

@@ -1127,6 +1127,14 @@ TLIST = [
         'target' : 'rx-Wio-E5-Grove-wle5jc',            'target_D' : 'RX_WIO_E5_GROVE_WLE5JC',
         'extra_D_list' : [], 'appendix' : '',
     },{
+        'target' : 'rx-diy-rak3272-wle5cc',              'target_D' : 'RX_DIY_RAK3272_WLE5CC',
+        'extra_D_list' : ['MLRS_FEATURE_868_MHZ','MLRS_FEATURE_915_MHZ_FCC'],
+        'appendix' : '-900-tcxo',
+    },{
+        'target' : 'rx-diy-rak3272-wle5cc',              'target_D' : 'RX_DIY_RAK3272_WLE5CC',
+        'extra_D_list' : ['MLRS_FEATURE_433_MHZ'],
+        'appendix' : '-400-tcxo',
+    },{
 #-- rx E77 MBL
         'target' : 'rx-E77-MBLKit-wle5cc',              'target_D' : 'RX_E77_MBLKIT_WLE5CC',
         'extra_D_list' : ['MLRS_FEATURE_868_MHZ','MLRS_FEATURE_915_MHZ_FCC'],

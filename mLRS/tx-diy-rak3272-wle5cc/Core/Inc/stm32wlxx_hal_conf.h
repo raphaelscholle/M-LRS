@@ -26,6 +26,9 @@
  extern "C" {
 #endif
 
+/* Enable full LL driver support */
+#define USE_FULL_LL_DRIVER 1
+
 /* Exported types ------------------------------------------------------------*/
 /* Exported constants --------------------------------------------------------*/
 
