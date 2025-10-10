@@ -36,7 +36,8 @@ def os_system(arg):
     res = os.system(arg)
     if res != 0:
         print('# ERROR (errno =',res,') DONE #')
-        os.system("pause")
+        if os.name == 'nt':
+            os.system("pause")
         exit(1)
 
 
@@ -46,14 +47,17 @@ def generate_dsdl():
     print('----------------------------------------')
     #os.chdir(os.path.join(mLRSdirectory,'Common','mavlink'))
     
-    os_system(
-        os.path.join('..','..','modules','dronecan','dronecan_dsdlc','dronecan_dsdlc.py')
+    python = sys.executable
+    dsdlc = os.path.join('..','..','modules','dronecan','dronecan_dsdlc','dronecan_dsdlc.py')
+    cmd = (
+        python + ' ' + dsdlc
         + ' -O ' + os.path.join(outdir)
         + ' ' + os.path.join('..','..','modules','dronecan','DSDL','dronecan')
         + ' ' + os.path.join('..','..','modules','dronecan','DSDL','uavcan')
         #+ ' ' + os.path.join('..','..','modules','dronecan','DSDL','com')
         #+ ' ' + os.path.join('..','..','modules','dronecan','DSDL','ardupilot')
     )
+    os_system(cmd)
 
 
 desired_dsdl_list = [
