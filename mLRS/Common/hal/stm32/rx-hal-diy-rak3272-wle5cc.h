@@ -7,8 +7,9 @@
 #pragma once
 
 #define DEVICE_HAS_OUT
-#define DEVICE_HAS_NO_DEBUG
-#define DEVICE_HAS_NO_LED
+#define DEVICE_HAS_DEBUG_SWUART
+#define DEVICE_HAS_SINGLE_LED
+#define DEVICE_HAS_SYSTEMBOOT
 
 
 //-- Timers, Timing, EEPROM, and such stuff
@@ -44,6 +45,12 @@
 //#define UART_USE_RX
 //#define UART_RXBUFSIZE          512
 #define OUT_UARTx                 LPUART1 // UART_UARTx is not known yet, so define by hand
+
+#define SWUART_USE_TIM17 // debug
+#define SWUART_TX_IO              IO_PB3
+#define SWUART_BAUD               115200
+#define SWUART_USE_TX
+#define SWUART_TXBUFSIZE          512
 
 
 //-- SX12xx & SPI
@@ -132,6 +139,29 @@ void out_set_inverted(void)
 #include "../hal-power-pa.h"
 
 
+//-- System bootloader trigger (serial RX held low during reset)
+
+#ifdef DEVICE_HAS_SYSTEMBOOT
+#define SYSTEMBOOT_TRIGGER_IO        IO_PA3
+
+void systembootloader_init(void)
+{
+    gpio_init(SYSTEMBOOT_TRIGGER_IO, IO_MODE_INPUT_PU, IO_SPEED_DEFAULT);
+
+    uint16_t low_cnt = 0;
+    for (uint8_t i = 0; i < 64; i++) {
+        if (gpio_read_activelow(SYSTEMBOOT_TRIGGER_IO)) {
+            low_cnt++;
+        }
+    }
+
+    if (low_cnt > 48) {
+        BootLoaderInit();
+    }
+}
+#endif
+
+
 //-- Button (not fitted)
 
 void button_init(void)
@@ -142,3 +172,17 @@ bool button_pressed(void)
 {
     return false;
 }
+
+
+//-- LED (external, active-low sink on PB4 for user-soldered indicator)
+
+#define LED_RED                   IO_PB4
+
+void leds_init(void)
+{
+    gpio_init(LED_RED, IO_MODE_OUTPUT_PP_HIGH, IO_SPEED_DEFAULT);
+}
+
+void led_red_off(void) { gpio_high(LED_RED); }
+void led_red_on(void) { gpio_low(LED_RED); }
+void led_red_toggle(void) { gpio_toggle(LED_RED); }
