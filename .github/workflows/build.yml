@@ -1,0 +1,86 @@
+---
+name: Build firmware
+
+'on':
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: Build ${{ matrix.environment }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment:
+          - rx-generic-900
+          - rx-generic-900-pa
+          - rx-generic-900-td-pa
+          - rx-generic-lr1121-td
+          - rx-generic-c3-lr1121
+          - rx-radiomaster-br3-900
+          - rx-generic-2400
+          - rx-generic-2400-pa
+          - rx-generic-2400-d-pa
+          - rx-generic-2400-td-pa
+          - rx-bayck-nano-pro-900
+          - rx-speedybee-nano-2400
+          - rx-radiomaster-rp4td-2400
+          - rx-betafpv-superd-2400
+          - rx-radiomaster-xr4-900
+          - rx-radiomaster-xr1-900
+          - tx-radiomaster-rp4td-2400-sik-telem
+          - tx-betafpv-micro-1w-2400
+          - tx-radiomaster-bandit-micro-900
+          - tx-radiomaster-bandit-900
+          - tx-radiomaster-ranger-2400
+          - tx-radiomaster-internal-2400
+          - tx-radiomaster-internal-boxer-2400
+          - tx-jumper-internal-2400
+          - tx-jumper-internal-900
+          - tx-diy-rak3272-wle5cc
+          - rx-diy-dev-900-esp8266
+          - rx-diy-dev-900-esp32
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: ${{ runner.os }}-platformio-${{ hashFiles('platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio
+
+      - name: Generate FastMavlink headers
+        working-directory: mLRS/Common/mavlink
+        run: python fmav_generate_c_library.py
+
+      - name: Generate DroneCAN headers
+        working-directory: mLRS/Common/dronecan
+        run: python dronecan_generate_c_library.py -np
+
+      - name: Build ${{ matrix.environment }}
+        env:
+          PLATFORMIO_SETTING_ENABLE_TELEMETRY: 'No'
+        run: platformio run --environment ${{ matrix.environment }}
+
+      - name: Upload firmware artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.environment }}
+          path: .pio/build/${{ matrix.environment }}/
+          if-no-files-found: error
