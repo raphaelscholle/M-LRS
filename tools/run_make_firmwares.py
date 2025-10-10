@@ -146,7 +146,8 @@ def mlrs_set_version():
     else:
         print('----------------------------------------')
         print('ERROR: VERSIONONLYSTR not found')
-        os.system('pause')
+        if os.name == 'nt':
+            os.system('pause')
         exit()
 
 
@@ -1164,6 +1165,14 @@ TLIST = [
         'target' : 'tx-diy-WioE5-E22-dual-wle5jc',      'target_D' : 'TX_DIY_WIOE5_E22_WLE5JC',
         'extra_D_list' : [], 'appendix' : ''
     },{
+        'target' : 'tx-diy-rak3272-wle5cc',             'target_D' : 'TX_DIY_RAK3272_WLE5CC',
+        'extra_D_list' : ['MLRS_FEATURE_868_MHZ','MLRS_FEATURE_915_MHZ_FCC'],
+        'appendix' : '-900-tcxo',
+    },{
+        'target' : 'tx-diy-rak3272-wle5cc',             'target_D' : 'TX_DIY_RAK3272_WLE5CC',
+        'extra_D_list' : ['MLRS_FEATURE_433_MHZ'],
+        'appendix' : '-400-tcxo',
+    },{
 #-- tx WioE5 Mini
         'target' : 'tx-Wio-E5-Mini-wle5jc',             'target_D' : 'TX_WIO_E5_MINI_WLE5JC',
         'extra_D_list' : [], 'appendix' : '',
@@ -1359,5 +1368,5 @@ if __name__ == "__main__":
     if cmdline_target == '' or target_cnt > 0:
         mlrs_copy_all_hex_etc()
 
-    if not cmdline_nopause:
+    if (not cmdline_nopause) and os.name == 'nt':
         os.system("pause")
