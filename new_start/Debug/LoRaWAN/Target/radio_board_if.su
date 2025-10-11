@@ -1,0 +1,14 @@
+../LoRaWAN/Target/radio_board_if.c:59:9:RBI_Init	16	static
+../LoRaWAN/Target/radio_board_if.c:85:9:RBI_DeInit	16	static
+../LoRaWAN/Target/radio_board_if.c:111:9:RBI_ConfigRFSwitch	24	static
+../LoRaWAN/Target/radio_board_if.c:138:9:RBI_GetTxConfig	16	static
+../LoRaWAN/Target/radio_board_if.c:164:9:RBI_IsTCXO	16	static
+../LoRaWAN/Target/radio_board_if.c:190:9:RBI_IsDCDC	16	static
+../LoRaWAN/Target/radio_board_if.c:216:9:RBI_GetRFOMaxPowerConfig	24	static
+../LoRaWAN/Target/radio_board_if.c:258:9:BSP_RADIO_Init	4	static
+../LoRaWAN/Target/radio_board_if.c:259:9:BSP_RADIO_DeInit	4	static
+../LoRaWAN/Target/radio_board_if.c:260:9:BSP_RADIO_ConfigRFSwitch	16	static
+../LoRaWAN/Target/radio_board_if.c:261:9:BSP_RADIO_GetTxConfig	4	static
+../LoRaWAN/Target/radio_board_if.c:262:9:BSP_RADIO_IsTCXO	4	static
+../LoRaWAN/Target/radio_board_if.c:263:9:BSP_RADIO_IsDCDC	4	static
+../LoRaWAN/Target/radio_board_if.c:264:9:BSP_RADIO_GetRFOMaxPowerConfig	16	static
