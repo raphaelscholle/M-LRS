@@ -16,7 +16,11 @@
 
 #define FASTMAVLINK_RESET_PARSER_ON_FLAGS_ERROR
 
+#if defined(__has_include) && __has_include("out/mlrs_all/mlrs_all.h")
 #include "out/mlrs_all/mlrs_all.h"
+#else
+#include "../../modules/fastmavlink/c_library/mlrs_all/mlrs_all.h"
+#endif
 
 
 #endif // FMAV_INCLUDE_H

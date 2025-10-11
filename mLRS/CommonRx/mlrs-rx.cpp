@@ -13,6 +13,11 @@
 #define DEBUG_ENABLED
 #define FAIL_ENABLED
 
+#ifdef MLRS_FEATURE_BOOT_LOG
+#include <cstdio>
+#include <cstring>
+#endif
+
 
 // we set the priorities here to have an overview, SysTick is at 15
 #define CLOCK_IRQ_PRIORITY          10
@@ -131,6 +136,80 @@ tRxSxSerial sx_serial;
 #include "dronecan_interface_rx.h"
 
 tRxDroneCan dronecan;
+
+#ifdef MLRS_FEATURE_BOOT_LOG
+static void bootlog_put_line(const char* line)
+{
+    serial.puts(line);
+    serial.puts("\r\n");
+#ifdef USE_DEBUG
+    dbg.puts(line);
+    dbg.puts("\r\n");
+#endif
+}
+
+static void bootlog_append(char* line, size_t size, bool& first, const char* token)
+{
+    const char* sep = first ? " " : ", ";
+    first = false;
+    size_t remaining = size - std::strlen(line) - 1;
+    if (remaining > 0) {
+        std::strncat(line, sep, remaining);
+    }
+    remaining = size - std::strlen(line) - 1;
+    if (remaining > 0) {
+        std::strncat(line, token, remaining);
+    }
+}
+
+static void bootlog_print_frequencies(void)
+{
+    char line[96] = "[mLRS] Bands:";
+    bool first = true;
+#ifdef FREQUENCY_BAND_433_MHZ
+    bootlog_append(line, sizeof(line), first, "433 MHz");
+#endif
+#ifdef FREQUENCY_BAND_70_CM_HAM
+    bootlog_append(line, sizeof(line), first, "70 cm");
+#endif
+#ifdef FREQUENCY_BAND_868_MHZ
+    bootlog_append(line, sizeof(line), first, "868 MHz");
+#endif
+#ifdef FREQUENCY_BAND_915_MHZ_FCC
+    bootlog_append(line, sizeof(line), first, "915 MHz");
+#endif
+#ifdef FREQUENCY_BAND_866_MHZ_IN
+    bootlog_append(line, sizeof(line), first, "866 MHz IN");
+#endif
+    if (first) {
+        bootlog_append(line, sizeof(line), first, "none");
+    }
+    bootlog_put_line(line);
+}
+
+static void bootlog_print_rx_summary(void)
+{
+    char line[128];
+    std::snprintf(line, sizeof(line), "[mLRS] Device: %s RX %s", DEVICE_NAME, VERSIONONLYSTR);
+    bootlog_put_line(line);
+
+    bootlog_print_frequencies();
+
+    std::snprintf(line, sizeof(line), "[mLRS] Config: id=%u, mode=%u, frame=%uHz", Config.ConfigId,
+                  Config.Mode, Config.frame_rate_hz);
+    bootlog_put_line(line);
+
+    std::snprintf(line, sizeof(line), "[mLRS] Serial: baud=%lu, port=%u",
+                  static_cast<unsigned long>(Config.SerialBaudrate),
+                  static_cast<unsigned>(Setup.Rx.SerialPort));
+    bootlog_put_line(line);
+
+    std::snprintf(line, sizeof(line), "[mLRS] Output mode=%u", static_cast<unsigned>(Setup.Rx.OutMode));
+    bootlog_put_line(line);
+
+    bootlog_put_line("[mLRS] Hold UART2 RX (PA3) low during reset to enter ST bootloader.");
+}
+#endif
 
 
 //-------------------------------------------------------
@@ -540,6 +619,10 @@ RESTARTCONTROLLER
     DBG_MAIN(dbg.puts("\n\n\nHello\n\n");)
 
     serial.SetBaudRate(Config.SerialBaudrate);
+
+#ifdef MLRS_FEATURE_BOOT_LOG
+    bootlog_print_rx_summary();
+#endif
 
     // startup sign of life
     leds.Init();

@@ -8,9 +8,9 @@
 
 #define DEVICE_HAS_JRPIN5
 #define DEVICE_HAS_IN_ON_JRPIN5_RX
-#define DEVICE_HAS_NO_COM
-#define DEVICE_HAS_NO_DEBUG
-#define DEVICE_HAS_NO_LED
+#define DEVICE_HAS_DEBUG_SWUART
+#define DEVICE_HAS_SINGLE_LED
+#define DEVICE_HAS_SYSTEMBOOT
 
 
 //-- Timers, Timing, EEPROM, and such stuff
@@ -24,7 +24,7 @@
 
 //-- UARTS
 // UARTB = serial port
-// UARTC = -- (CLI)
+// UARTC = COM (CLI)
 // UARTD = --
 // UART  = JR bay pin5
 // UARTE = in port (shares JR pin5)
@@ -36,6 +36,14 @@
 #define UARTB_USE_TX_ISR
 #define UARTB_USE_RX
 #define UARTB_RXBUFSIZE           TX_SERIAL_RXBUFSIZE
+
+#define UARTC_USE_UART1_PA9PA10 // com USB/CLI // PA9,PA10
+#define UARTC_BAUD                TX_COM_BAUDRATE
+#define UARTC_USE_TX
+#define UARTC_TXBUFSIZE           TX_COM_TXBUFSIZE
+#define UARTC_USE_TX_ISR
+#define UARTC_USE_RX
+#define UARTC_RXBUFSIZE           TX_COM_RXBUFSIZE
 
 #define UART_USE_LPUART1_PC1PC0 // JR pin5, MBridge // PC1,PC0
 #define UART_BAUD                 400000
@@ -54,6 +62,12 @@
 //#define UARTE_USE_TX_ISR
 #define UARTE_USE_RX
 #define UARTE_RXBUFSIZE           512
+
+#define SWUART_USE_TIM17 // debug
+#define SWUART_TX_IO              IO_PB3
+#define SWUART_BAUD               115200
+#define SWUART_USE_TX
+#define SWUART_TXBUFSIZE          512
 
 
 //-- SX12xx & SPI
@@ -150,7 +164,44 @@ bool button_pressed(void)
 }
 
 
+//-- LED (external, active-low sink on PB4 for user-soldered indicator)
+
+#define LED_RED                   IO_PB4
+
+void leds_init(void)
+{
+    gpio_init(LED_RED, IO_MODE_OUTPUT_PP_HIGH, IO_SPEED_DEFAULT);
+}
+
+void led_red_off(void) { gpio_high(LED_RED); }
+void led_red_on(void) { gpio_low(LED_RED); }
+void led_red_toggle(void) { gpio_toggle(LED_RED); }
+
+
 //-- Power amplifier configuration
 
 #define POWER_PA_NONE_SX126X
 #include "../hal-power-pa.h"
+
+
+//-- System bootloader trigger (serial RX held low during reset)
+
+#ifdef DEVICE_HAS_SYSTEMBOOT
+#define SYSTEMBOOT_TRIGGER_IO        IO_PA3
+
+void systembootloader_init(void)
+{
+    gpio_init(SYSTEMBOOT_TRIGGER_IO, IO_MODE_INPUT_PU, IO_SPEED_DEFAULT);
+
+    uint16_t low_cnt = 0;
+    for (uint8_t i = 0; i < 64; i++) {
+        if (gpio_read_activelow(SYSTEMBOOT_TRIGGER_IO)) {
+            low_cnt++;
+        }
+    }
+
+    if (low_cnt > 48) {
+        BootLoaderInit();
+    }
+}
+#endif
